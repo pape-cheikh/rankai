@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RankAI - Test Interface</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 40px 20px;
+      }
+      .container {
+        max-width: 900px;
+        margin: 0 auto;
+        background: white;
+        padding: 40px;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      }
+      h1 {
+        color: #333;
+        margin-bottom: 10px;
+        font-size: 2.5em;
+      }
+      .subtitle {
+        color: #666;
+        margin-bottom: 30px;
+        font-size: 1.1em;
+      }
+      .input-group {
+        margin-bottom: 20px;
+      }
+      input {
+        width: 100%;
+        padding: 15px;
+        font-size: 16px;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        transition: border 0.3s;
+      }
+      input:focus {
+        outline: none;
+        border-color: #667eea;
+      }
+      button {
+        width: 100%;
+        padding: 15px 30px;
+        font-size: 18px;
+        font-weight: bold;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: transform 0.2s;
+      }
+      button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+      }
+      #result {
+        margin-top: 30px;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 10px;
+        max-height: 600px;
+        overflow-y: auto;
+        display: none;
+      }
+      #result.show {
+        display: block;
+      }
+      .loading {
+        text-align: center;
+        color: #667eea;
+        font-size: 1.2em;
+        padding: 40px;
+      }
+      .spinner {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #667eea;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        margin: 20px auto;
+      }
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+      pre {
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        font-size: 13px;
+        line-height: 1.6;
+      }
+      .success {
+        color: #28a745;
+        font-weight: bold;
+      }
+      .error {
+        color: #dc3545;
+        font-weight: bold;
+      }
+      .info-box {
+        background: #e7f3ff;
+        border-left: 4px solid #2196f3;
+        padding: 15px;
+        margin-bottom: 20px;
+        border-radius: 5px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>🚀 RankAI</h1>
+      <p class="subtitle">AI Overview Analyzer - Interface de Test</p>
+
+      <div class="info-box">
+        ℹ️ Cet outil analyse les AI Overviews de Google et identifie les sites
+        cités
+      </div>
+
+      <div class="input-group">
+        <input
+          type="text"
+          id="keyword"
+          placeholder="Ex: meilleur CRM 2026, logiciel comptabilité..."
+          value="meilleur CRM 2026"
+        />
+      </div>
+
+      <button onclick="analyze()" id="analyzeBtn">
+        🔍 Analyser l'AI Overview
+      </button>
+
+      <div id="result"></div>
+    </div>
+
+    <script>
+      async function analyze() {
+        const keyword = document.getElementById("keyword").value.trim();
+        const resultDiv = document.getElementById("result");
+        const btn = document.getElementById("analyzeBtn");
+
+        if (!keyword) {
+          resultDiv.className = "error show";
+          resultDiv.innerHTML = "❌ Veuillez entrer un mot-clé";
+          return;
+        }
+
+        // UI Loading
+        btn.disabled = true;
+        btn.textContent = "⏳ Analyse en cours...";
+        resultDiv.className = "show";
+        resultDiv.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Scraping Google AI Overview...</p>
+                    <p style="font-size: 0.9em; color: #999;">Cela peut prendre 10-30 secondes</p>
+                </div>
+            `;
+
+        try {
+          const startTime = Date.now();
+
+          const response = await fetch("http://localhost:3000/api/analyze", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ keyword }),
+          });
+
+          const data = await response.json();
+          const duration = ((Date.now() - startTime) / 1000).toFixed(2);
+
+          if (data.success) {
+            resultDiv.innerHTML = `
+                        <div class="success">✅ Analyse terminée en ${duration}s</div>
+                        <hr style="margin: 20px 0;">
+                        <h3>📊 Résultats pour : "${keyword}"</h3>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+          } else {
+            resultDiv.className = "error show";
+            resultDiv.innerHTML = `
+                        <div class="error">❌ Erreur</div>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+          }
+        } catch (error) {
+          resultDiv.className = "error show";
+          resultDiv.innerHTML = `
+                    <div class="error">❌ Erreur de connexion</div>
+                    <p>Message: ${error.message}</p>
+                    <p>Vérifiez que le serveur tourne sur http://localhost:3000</p>
+                `;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "🔍 Analyser l'AI Overview";
+        }
+      }
+
+      // Enter key support
+      document.getElementById("keyword").addEventListener("keypress", (e) => {
+        if (e.key === "Enter") analyze();
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>RankAI - Test</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 800px;
+        margin: 50px auto;
+        padding: 20px;
+      }
+      input {
+        width: 100%;
+        padding: 10px;
+        font-size: 16px;
+        margin-bottom: 10px;
+      }
+      button {
+        padding: 10px 20px;
+        font-size: 16px;
+        background: #007bff;
+        color: white;
+        border: none;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #0056b3;
+      }
+      #result {
+        margin-top: 20px;
+        padding: 20px;
+        background: #f5f5f5;
+        border-radius: 5px;
+        white-space: pre-wrap;
+      }
+      .loading {
+        color: #007bff;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>🚀 RankAI - Test Interface</h1>
+
+    <input
+      type="text"
+      id="keyword"
+      placeholder="Ex: meilleur CRM 2026"
+      value="meilleur CRM 2026"
+    />
+    <button onclick="analyze()">Analyser</button>
+
+    <div id="result"></div>
+
+    <script>
+      async function analyze() {
+        const keyword = document.getElementById("keyword").value;
+        const resultDiv = document.getElementById("result");
+
+        if (!keyword) {
+          resultDiv.innerHTML = "❌ Veuillez entrer un mot-clé";
+          return;
+        }
+
+        resultDiv.innerHTML =
+          "⏳ Analyse en cours... (peut prendre 10-30 secondes)";
+
+        try {
+          const response = await fetch("http://localhost:3000/api/analyze", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ keyword }),
+          });
+
+          const data = await response.json();
+          resultDiv.innerHTML = JSON.stringify(data, null, 2);
+        } catch (error) {
+          resultDiv.innerHTML = "❌ Erreur: " + error.message;
+        }
+      }
+    </script>
+  </body>
+</html>
